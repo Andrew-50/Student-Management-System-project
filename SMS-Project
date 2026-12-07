@@ -1,0 +1,248 @@
+
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <stack>
+#include <algorithm>
+#include <string>
+using namespace std;
+
+struct Student {
+    int id;
+    string name;
+    double gpa;
+};
+
+vector<Student> students;
+queue<Student> studentQueue;
+stack<Student> undoStack;
+
+// Add a student
+void addStudent() {
+    Student s;
+
+    cout << "\nEnter ID: ";
+    cin >> s.id;
+
+    // Check if ID already exists
+    for (int i = 0; i < students.size(); i++) {
+        if (students[i].id == s.id) {
+            cout << "\nID already exists!\n";
+            return;
+        }
+    }
+
+    cin.ignore();
+
+    cout << "Enter name: ";
+    getline(cin, s.name);
+
+    cout << "Enter GPA: ";
+    cin >> s.gpa;
+
+    if (s.gpa < 0 || s.gpa > 4) {
+        cout << "\nInvalid GPA. Please enter 0 to 4.\n";
+        return;
+    }
+
+    students.push_back(s);
+    undoStack.push(s);
+
+    cout << "\nStudent added successfully.\n";
+}
+
+// Display all students
+void displayStudents() {
+    if (students.empty()) {
+        cout << "\nNo students to display.\n";
+        return;
+    }
+
+    cout << "\nStudent List\n";
+    cout << "------------\n";
+
+    for (int i = 0; i < students.size(); i++) {
+        cout << "ID: " << students[i].id;
+        cout << "  Name: " << students[i].name;
+        cout << "  GPA: " << students[i].gpa << endl;
+    }
+}
+
+// Search for a student
+void searchStudent() {
+    int id;
+    cout << "\nEnter student ID: ";
+    cin >> id;
+
+    for (int i = 0; i < students.size(); i++) {
+        if (students[i].id == id) {
+            cout << "\nStudent found:\n";
+            cout << "ID: " << students[i].id << endl;
+            cout << "Name: " << students[i].name << endl;
+            cout << "GPA: " << students[i].gpa << endl;
+            return;
+        }
+    }
+
+    cout << "\nStudent not found.\n";
+}
+
+// Delete a student
+void deleteStudent() {
+    int id;
+    cout << "\nEnter student ID to delete: ";
+    cin >> id;
+
+    for (int i = 0; i < students.size(); i++) {
+        if (students[i].id == id) {
+            undoStack.push(students[i]);
+            students.erase(students.begin() + i);
+
+            cout << "\nStudent deleted successfully.\n";
+            return;
+        }
+    }
+
+    cout << "\nStudent not found.\n";
+}
+
+// Sort students by GPA
+void sortStudents() {
+    if (students.empty()) {
+        cout << "\nNo students to sort.\n";
+        return;
+    }
+
+    sort(students.begin(), students.end(),
+        [](Student a, Student b) {
+            return a.gpa > b.gpa;
+        });
+
+    cout << "\nStudents sorted by GPA.\n";
+}
+
+// Add a student to the queue
+void addToQueue() {
+    int id;
+    cout << "\nEnter student ID: ";
+    cin >> id;
+
+    for (int i = 0; i < students.size(); i++) {
+        if (students[i].id == id) {
+            studentQueue.push(students[i]);
+
+            cout << "\n" << students[i].name
+                 << " added to queue.\n";
+            return;
+        }
+    }
+
+    cout << "\nStudent not found.\n";
+}
+
+// Process the queue
+void processQueue() {
+    if (studentQueue.empty()) {
+        cout << "\nQueue is empty.\n";
+        return;
+    }
+
+    cout << "\nProcessing: "
+         << studentQueue.front().name << endl;
+
+    studentQueue.pop();
+}
+
+// Undo the last add or delete action
+void undoLastAction() {
+    if (undoStack.empty()) {
+        cout << "\nNothing to undo.\n";
+        return;
+    }
+
+    Student s = undoStack.top();
+    undoStack.pop();
+
+    bool found = false;
+
+    for (int i = 0; i < students.size(); i++) {
+        if (students[i].id == s.id) {
+            found = true;
+            students.erase(students.begin() + i);
+            cout << "\nLast addition undone.\n";
+            break;
+        }
+    }
+
+    if (!found) {
+        students.push_back(s);
+        cout << "\nLast deletion undone.\n";
+    }
+}
+
+// Main function
+int main() {
+    int choice;
+
+    do {
+        cout << "\n=================================\n";
+        cout << "      STUDENT MANAGEMENT SYSTEM\n";
+        cout << "=================================\n";
+        cout << "1. Add Student\n";
+        cout << "2. Display Students\n";
+        cout << "3. Search Student\n";
+        cout << "4. Delete Student\n";
+        cout << "5. Sort Students by GPA\n";
+        cout << "6. Add Student to Queue\n";
+        cout << "7. Process Queue\n";
+        cout << "8. Undo Last Action\n";
+        cout << "0. Exit\n";
+
+        cout << "\nEnter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                addStudent();
+                break;
+
+            case 2:
+                displayStudents();
+                break;
+
+            case 3:
+                searchStudent();
+                break;
+
+            case 4:
+                deleteStudent();
+                break;
+
+            case 5:
+                sortStudents();
+                break;
+
+            case 6:
+                addToQueue();
+                break;
+
+            case 7:
+                processQueue();
+                break;
+
+            case 8:
+                undoLastAction();
+                break;
+
+            case 0:
+                cout << "\nGoodbye!\n";
+                break;
+
+            default:
+                cout << "\nInvalid choice. Try again.\n";
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}
